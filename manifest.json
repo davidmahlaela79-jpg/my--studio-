@@ -1,0 +1,17 @@
+{
+  "name": "MY STUDIO \u2014 Hip-Hop Beat Maker",
+  "short_name": "MY STUDIO",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101018",
+  "theme_color": "#101018",
+  "description": "Free browser-based hip-hop beat maker and vocal recorder.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

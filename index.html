@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101018">
+<meta name="description" content="MY STUDIO — a free pocket hip-hop beat maker and vocal recorder.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>MY STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#101018;--panel:#1b1b27;--panel2:#242436;--text:#f5f3ff;--muted:#aaa8bd;--accent:#b69cff;--accent2:#6ce0c0;--line:#343449}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#29213f 0,#101018 48%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:22px 16px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{font-size:25px;font-weight:900;letter-spacing:2px}.sub{color:var(--muted);font-size:12px;margin-top:2px}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--accent2);font-size:11px}
+h2{font-size:16px;margin:0 0 13px}.panel{background:linear-gradient(145deg,#202031,#181822);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 12px 32px #0003}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}
+select,button,input[type=range]{width:100%}select{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:11px;border-radius:10px;font:inherit}
+input[type=range]{accent-color:var(--accent)}
+button{border:0;border-radius:12px;padding:12px 14px;font:700 14px system-ui;cursor:pointer;background:var(--accent);color:#171321}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.green{background:var(--accent2);color:#10221e}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.steps{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:5px}
+.step{padding:0;aspect-ratio:1;border-radius:6px;background:#343447;border:1px solid #45455b;min-width:0}
+.step.on{background:var(--accent);border-color:var(--accent)}.step.playing{outline:2px solid var(--accent2);outline-offset:1px}
+.track{display:grid;grid-template-columns:58px 1fr;gap:8px;align-items:center;margin:12px 0}
+.trackname{font-size:11px;color:var(--muted);font-weight:700}
+.small{color:var(--muted);font-size:12px;line-height:1.5}
+.status{padding:10px 12px;border-radius:10px;background:#151520;color:var(--muted);font-size:12px;margin-top:12px;min-height:38px}
+.recDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff687d;margin-right:7px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:14px}
+@media(max-width:420px){main{padding:16px 11px 36px}.panel{padding:13px}.steps{gap:3px}.track{grid-template-columns:48px 1fr}.brand{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+ <header class="top">
+  <div><div class="brand">MY STUDIO</div><div class="sub">MAKE BEATS. RECORD YOUR VOICE.</div></div>
+  <div class="pill">FREE • BROWSER STUDIO</div>
+ </header>
+
+ <section class="panel">
+  <h2>01 / BUILD YOUR BEAT</h2>
+  <div class="controls">
+   <div class="field"><label for="style">Style</label><select id="style"><option value="boom">Boom bap</option><option value="trap">Trap</option><option value="drill">Drill</option><option value="melodic">Melodic hip-hop</option></select></div>
+   <div class="field"><label for="mood">Mood</label><select id="mood"><option value="dark">Dark</option><option value="chill">Chill</option><option value="energy">Energetic</option></select></div>
+   <div class="field"><label for="bpm">Tempo <strong id="bpmVal">90 BPM</strong></label><input id="bpm" type="range" min="60" max="160" value="90"></div>
+   <div class="field"><label for="swing">Swing <strong id="swingVal">12%</strong></label><input id="swing" type="range" min="0" max="45" value="12"></div>
+  </div>
+  <div class="actions">
+   <button id="generate">Generate new beat</button>
+   <button class="secondary" id="variation">Make a variation</button>
+  </div>
+ </section>
+
+ <section class="panel">
+  <h2>02 / STEP SEQUENCER</h2>
+  <div id="tracks"></div>
+  <div class="actions">
+   <button class="green" id="play">▶ Play beat</button>
+   <button class="secondary" id="stop">■ Stop</button>
+  </div>
+  <div class="small" style="margin-top:10px">Tap squares to switch drum hits on or off. The highlighted square shows the current step.</div>
+ </section>
+
+ <section class="panel">
+  <h2>03 / RECORD VOCALS</h2>
+  <p class="small">Allow microphone access, play your beat, then record your voice over it. Your recording is processed in this browser.</p>
+  <div class="actions">
+   <button class="green" id="record">● Start recording</button>
+   <button class="secondary" id="finish" disabled>Finish recording</button>
+  </div>
+  <div class="actions">
+   <button class="secondary" id="playTake" disabled>▶ Play your take</button>
+   <button class="secondary" id="download" disabled>↓ Save audio</button>
+  </div>
+  <div class="status" id="status">Studio ready. Generate a beat to begin.</div>
+ </section>
+ <footer>MY STUDIO • Original synthesized sounds • No paid music service or account required</footer>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let audio, master, mediaDest, micStream, micSource, recorder, chunks=[], takeUrl=null, takeBlob=null;
+ let pattern = {kick:[],snare:[],hat:[],clap:[]}, timer=null, step=0, playing=false, recording=false;
+ const names=[["kick","KICK"],["snare","SNARE"],["hat","HI-HAT"],["clap","CLAP"]];
+ const tracks=$("tracks");
+ function setStatus(s){$("status").textContent=s}
+ function initAudio(){
+   if(audio) return;
+   audio=new (window.AudioContext||window.webkitAudioContext)();
+   master=audio.createGain(); master.gain.value=.82; master.connect(audio.destination);
+   mediaDest=audio.createMediaStreamDestination(); master.connect(mediaDest);
+ }
+ function noiseBuffer(){
+   const b=audio.createBuffer(1,audio.sampleRate*.35,audio.sampleRate), d=b.getChannelData(0);
+   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+   return b;
+ }
+ function kick(t){
+   const o=audio.createOscillator(),g=audio.createGain();o.type="sine";
+   o.frequency.setValueAtTime(145,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);
+   g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.34);
+   o.connect(g);g.connect(master);o.start(t);o.stop(t+.35);
+ }
+ function snare(t){
+   const src=audio.createBufferSource();src.buffer=noiseBuffer();
+   const f=audio.createBiquadFilter();f.type="highpass";f.frequency.value=1100;
+   const g=audio.createGain();g.gain.setValueAtTime(.48,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);
+   src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+.2);
+   const o=audio.createOscillator(),og=audio.createGain();o.type="triangle";o.frequency.value=175;
+   og.gain.setValueAtTime(.22,t);og.gain.exponentialRampToValueAtTime(.001,t+.1);o.connect(og);og.connect(master);o.start(t);o.stop(t+.11);
+ }
+ function hat(t){
+   const src=audio.createBufferSource();src.buffer=noiseBuffer();
+   const f=audio.createBiquadFilter();f.type="highpass";f.frequency.value=7000;
+   const g=audio.createGain();g.gain.setValueAtTime(.17,t);g.gain.exponentialRampToValueAtTime(.001,t+.055);
+   src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+.06);
+ }
+ function clap(t){
+   [0,.025,.05].forEach((off,i)=>{const src=audio.createBufferSource();src.buffer=noiseBuffer();const f=audio.createBiquadFilter();f.type="bandpass";f.frequency.value=1500;const g=audio.createGain();g.gain.setValueAtTime(.18,t+off);g.gain.exponentialRampToValueAtTime(.001,t+off+.075);src.connect(f);f.connect(g);g.connect(master);src.start(t+off);src.stop(t+off+.08)});
+ }
+ const sounds={kick,snare,hat,clap};
+ function draw(){
+   tracks.innerHTML="";
+   names.forEach(([key,label])=>{
+     const row=document.createElement("div");row.className="track";
+     const n=document.createElement("div");n.className="trackname";n.textContent=label;row.appendChild(n);
+     const grid=document.createElement("div");grid.className="steps";
+     for(let i=0;i<16;i++){const b=document.createElement("button");b.className="step"+(pattern[key][i]?" on":"");b.setAttribute("aria-label",label+" step "+(i+1));b.addEventListener("click",()=>{pattern[key][i]=!pattern[key][i];b.classList.toggle("on",pattern[key][i])});grid.appendChild(b)}
+     row.appendChild(grid);tracks.appendChild(row);
+   });
+ }
+ function generate(variation=false){
+   const style=$("style").value,mood=$("mood").value;
+   const chance=mood==="energy"?.72:mood==="chill"?.35:.52;
+   const p={kick:Array(16).fill(false),snare:Array(16).fill(false),hat:Array(16).fill(false),clap:Array(16).fill(false)};
+   if(style==="boom"){
+     [0,8].forEach(i=>p.kick[i]=true);[4,12].forEach(i=>p.snare[i]=true);
+     [2,6,10,14].forEach(i=>p.kick[i]=Math.random()<(variation?.6:.35));
+     for(let i=0;i<16;i++)p.hat[i]=i%2===0||Math.random()<.12;
+     if(mood==="energy")p.clap[12]=true;
+   }else{
+     [0,10].forEach(i=>p.kick[i]=true);
+     if(style==="trap"||style==="melodic"){[4,12].forEach(i=>p.snare[i]=true)}
+     else {[5,13].forEach(i=>p.snare[i]=true);p.snare[15]=Math.random()<.45}
+     for(let i=0;i<16;i++)p.hat[i]=i%2===0||Math.random()<chance*.45;
+     [7,15].forEach(i=>{if(Math.random()<chance)p.hat[i]=true});
+     if(style==="drill"){p.kick[6]=true;p.kick[14]=true;p.snare[11]=true}
+     if(style==="melodic"){p.kick[7]=Math.random()<.5;p.clap[12]=true}
+     if(mood==="energy"){p.kick[3]=true;p.hat[11]=true}
+   }
+   if(variation){for(const k of Object.keys(p)){if(Math.random()<.5){const i=Math.floor(Math.random()*16);p[k][i]=!p[k][i]}}}
+   pattern=p;draw();
+   $("bpm").value=style==="boom"?$("bpm").value:Math.max(60,Math.min(160,Number($("bpm").value)));
+   setStatus("New "+$("style").selectedOptions[0].text.toLowerCase()+" beat created. Press Play beat to hear it.");
+ }
+ function clearHighlights(){document.querySelectorAll(".step.playing").forEach(x=>x.classList.remove("playing"))}
+ function tick(){
+   if(!playing)return;
+   const bpm=Number($("bpm").value),swing=Number($("swing").value)/100;
+   const base=60/bpm/4,delay=base*(step%2===1?1+swing:1-swing);
+   const t=audio.currentTime+.015;
+   names.forEach(([key])=>{if(pattern[key][step])sounds[key](t)});
+   clearHighlights();
+   document.querySelectorAll(".track").forEach(row=>{const cell=row.querySelectorAll(".step")[step];if(cell)cell.classList.add("playing")});
+   step=(step+1)%16;timer=setTimeout(tick,delay*1000);
+ }
+ function stop(){
+   playing=false;if(timer)clearTimeout(timer);timer=null;clearHighlights();$("play").disabled=false;
+ }
+ $("generate").onclick=()=>generate(false);
+ $("variation").onclick=()=>generate(true);
+ $("bpm").oninput=()=>{$("bpmVal").textContent=$("bpm").value+" BPM"};
+ $("swing").oninput=()=>{$("swingVal").textContent=$("swing").value+"%"};
+ $("play").onclick=async()=>{initAudio();await audio.resume();if(playing)return;playing=true;step=0;$("play").disabled=true;tick();setStatus("Beat playing.")};
+ $("stop").onclick=()=>{stop();setStatus(recording?"Recording is still active. Finish recording when ready.":"Playback stopped.")};
+ $("record").onclick=async()=>{
+   try{
+     initAudio();await audio.resume();
+     if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Microphone recording is not supported in this browser.");
+     micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+     micSource=audio.createMediaStreamSource(micStream);const micGain=audio.createGain();micGain.gain.value=.9;micSource.connect(micGain);micGain.connect(master);
+     chunks=[];recorder=new MediaRecorder(mediaDest.stream);
+     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     recorder.onstop=()=>{takeBlob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});if(takeUrl)URL.revokeObjectURL(takeUrl);takeUrl=URL.createObjectURL(takeBlob);$("playTake").disabled=false;$("download").disabled=false;setStatus("Recording ready. You can play it back or save the audio file.")};
+     recorder.start();recording=true;$("record").disabled=true;$("finish").disabled=false;
+     if(!playing)$("play").click();
+     setStatus("Recording. Your microphone and beat are being captured together.");
+   }catch(e){setStatus(e.message||"Could not start recording. Check microphone permission and try again.");}
+ };
+ $("finish").onclick=()=>{
+   if(recorder&&recorder.state!=="inactive")recorder.stop();
+   recording=false;if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;
+   $("record").disabled=false;$("finish").disabled=true;stop();
+ };
+ $("playTake").onclick=()=>{if(takeUrl){const a=new Audio(takeUrl);a.play()}};
+ $("download").onclick=()=>{if(!takeUrl)return;const a=document.createElement("a");a.href=takeUrl;a.download="my-studio-take.webm";a.click()};
+ if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+ generate(false);
+})();
+</script>
+</body>
+</html>
